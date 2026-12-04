@@ -1,0 +1,56 @@
+[build-system]
+requires = ["setuptools>=75", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sttmcjax"
+version = "0.1.0"
+description = "JAX implementation of tangent mass-stabilised SMC."
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+authors = [
+    {name = "Laurence Davies"},
+    {name = "Francesca R. Crucinio"},
+    {name = "Matthew Sutton"},
+]
+license = "BSD-3-Clause"
+license-files = ["LICENSE"]
+dependencies = [
+    "jax==0.10.2",
+    "numpy==2.4.6",
+    "equinox==0.13.8",
+    "optax==0.2.8",
+    "matplotlib==3.11.1",
+    "PyYAML==6.0.3",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8", "ruff>=0.15", "mypy>=1.13"]
+
+[project.scripts]
+sttmc-run = "sttmcjax.experiments.runner:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.mypy]
+python_version = "3.11"
+files = [
+    "src/sttmcjax/algorithms/config.py",
+    "src/sttmcjax/algorithms/engine.py",
+    "src/sttmcjax/algorithms/protocols.py",
+    "src/sttmcjax/algorithms/results.py",
+    "src/sttmcjax/algorithms/schedules.py",
+    "paper/experiment_manifest.py",
+]
+strict = true
+ignore_missing_imports = true
+warn_unused_ignores = true
+

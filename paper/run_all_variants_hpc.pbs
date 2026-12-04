@@ -1,0 +1,20 @@
+#!/bin/bash -l
+#PBS -N sttmcjax_all_variants
+#PBS -l select=1:ncpus=8:ngpus=1:mem=32gb
+#PBS -l walltime=23:59:00
+#PBS -j oe
+
+set -euo pipefail
+
+cd "${PBS_O_WORKDIR:?Submit this job from the repository root}"
+
+arguments=()
+if [[ -n "${RESUME_ARTIFACT:-}" ]]; then
+    arguments+=(--resume-artifact "${RESUME_ARTIFACT}")
+fi
+
+if [[ -n "${PYTHON_BIN:-}" ]]; then
+    "${PYTHON_BIN}" paper/run_all_variants.py "${arguments[@]}"
+else
+    poetry run python paper/run_all_variants.py "${arguments[@]}"
+fi

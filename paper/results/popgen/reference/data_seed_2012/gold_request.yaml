@@ -1,0 +1,12 @@
+data_path: data/popgen/seed_2012/popgen_surrogate_reduced_50x10.npz
+max_components: 7
+n_mutations: 3
+n_particles: 10500
+schedule_length: 1201
+seeds:
+- 0
+- 1
+- 2
+- 3
+- 4
+target_index: 1100

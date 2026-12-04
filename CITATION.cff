@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: >-
+  If you use this software, please cite the accompanying manuscript using the
+  preferred citation below.
+title: sttmcjax
+type: software
+authors:
+  - given-names: Laurence
+    family-names: Davies
+    affiliation: University of New South Wales
+  - given-names: Francesca R.
+    family-names: Crucinio
+    affiliation: Università degli Studi di Torino
+  - given-names: Matthew
+    family-names: Sutton
+    affiliation: University of Queensland
+version: 0.1.0
+license: BSD-3-Clause
+preferred-citation:
+  type: article
+  title: Stabilised Tempering for Transdimensional Monte Carlo
+  authors:
+    - given-names: Laurence
+      family-names: Davies
+      affiliation: University of New South Wales
+    - given-names: Francesca R.
+      family-names: Crucinio
+      affiliation: Università degli Studi di Torino
+    - given-names: Matthew
+      family-names: Sutton
+      affiliation: University of Queensland
+  year: 2026

@@ -1,0 +1,14 @@
+{
+  "artifact_schema": 1,
+  "started_at": "2026-08-20T10:07:31.675028+00:00",
+  "finished_at": "2026-08-20T11:23:25.370077+00:00",
+  "runtime_seconds": 4553.695071495138,
+  "exit_code": 0,
+  "config_path": null,
+  "platform": "Linux-4.18.0-553.148.1.el8_10.x86_64-x86_64-with-glibc2.28",
+  "python_version": "3.11.3",
+  "jax_backend": "gpu",
+  "jax_devices": [
+    "cuda:0"
+  ]
+}

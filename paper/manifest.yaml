@@ -1,0 +1,237 @@
+schema_version: 2
+
+method_names:
+  standard: Standard SMC
+  tangent: Tangent mass-stabilised SMC
+  oer_tangent: OER tangent mass-stabilised SMC
+  interacting: Interacting SMC
+
+method_configs:
+  standard:
+    config:
+      method: standard
+  tangent:
+    config:
+      method: tangent
+      proposal:
+        missing_model_policy: carry_forward
+  oer_tangent:
+    config:
+      method: tangent
+      proposal:
+        missing_model_policy: carry_forward
+        tangent_recycling: true
+        tangent_recycling_cache: true
+        tangent_recycling_policy: all
+        tangent_recycling_min_current_count: 0
+        tangent_recycling_min_recycled_ess: 0.0
+        tangent_recycling_max_archive_components: 0
+  interacting:
+    remove: [n_particles]
+    config:
+      interacting: true
+
+analytic_figures:
+  gaussian_two_model:
+    script: paper/plotting/plot_gaussian_two_model_paths.py
+    outputs:
+      - paper/generated/figures/gaussian_two_model_path_comparison.pdf
+      - paper/generated/figures/gaussian_two_model_path_comparison.svg
+  sparse_normal_means:
+    script: paper/plotting/plot_sparse_normal_means_figures.py
+    outputs:
+      - paper/generated/figures/sparse_normal_means_dense.pdf
+      - paper/generated/figures/sparse_normal_means_dense.svg
+
+workflows:
+  plot_all: paper/plot_figures.py
+  run_all_variants: paper/run_all_variants.py
+  compact_generated_results: paper/compact_generated_results.py
+  artifact_root: runs/paper_artifacts
+  generated_reference_source: paper/results
+
+experiments:
+  robust_vs:
+    models: [0, 1, 2, 3, 4, 5, 6, 7]
+    endpoint_probability: empirical_count
+    sampler_seeds: {start: 0, stop: 100}
+    methods: [standard, tangent, oer_tangent]
+    run_config:
+      experiment: robust_vs
+      data_path: data/robust_vs/six_dim_rr.csv
+      kernel: adaptive_transport
+      n_particles: 4000
+      n_mutations: 20
+      temperature_schedule:
+        kind: sigmoid
+        length: 33
+        lower_logit: -6.9
+        upper_logit: 4.6
+      proposal:
+        resample_threshold_fraction: 1.0
+        ridge: 0.0001
+        within_scale: 0.4
+    reference:
+      kind: fixed_model_smc
+      sampler_seeds: {start: 0, stop: 40}
+      seed_multiplier: 1009
+      run_config:
+        data_path: data/robust_vs/six_dim_rr.csv
+        n_particles: 100000
+        n_mutations: 20
+        temperature_schedule:
+          kind: sigmoid
+          length: 33
+          lower_logit: -6.9
+          upper_logit: 4.6
+        proposal:
+          resample_threshold_fraction: 1.0
+          rw_scale: 0.4
+      path: paper/results/robust_vs/reference/fixed_model_probability_summary.csv
+
+  gmm:
+    models: {start: 2, stop: 21}
+    endpoint_probability: empirical_count
+    sampler_seeds: {start: 0, stop: 100}
+    methods: [standard, tangent, oer_tangent]
+    run_config:
+      experiment: gmm
+      data_path: data/gmm/gmm_data_6.csv
+      kernel: componentwise_birth_death
+      max_components: 20
+      n_particles: 8000
+      n_mutations: 20
+      temperature_schedule:
+        kind: sigmoid
+        length: 33
+        lower_logit: -6.9
+        upper_logit: 4.6
+      proposal:
+        resample_threshold_fraction: 1.0
+        imds_alpha: 1.0
+        sigma_rw_scale: 1.0
+        weights_alpha: 1.0
+    reference:
+      kind: high_particle_standard_smc
+      sampler_seeds: {start: 0, stop: 10}
+      run_config:
+        experiment: gmm
+        data_path: data/gmm/gmm_data_6.csv
+        kernel: componentwise_birth_death
+        max_components: 20
+        method: standard
+        n_particles: 50000
+        n_mutations: 20
+        temperature_schedule:
+          kind: sigmoid
+          length: 33
+          lower_logit: -6.9
+          upper_logit: 4.6
+        proposal:
+          resample_threshold_fraction: 1.0
+          imds_alpha: 1.0
+          sigma_rw_scale: 1.0
+          weights_alpha: 1.0
+      path: paper/results/gmm/reference/runs.csv
+
+  factor_analysis:
+    prepare_data: tools/prepare_factor_analysis.py
+    models: [1, 2, 3, 4]
+    endpoint_probability: weighted
+    sampler_seeds: {start: 0, stop: 20}
+    methods: [standard, tangent, oer_tangent]
+    run_config:
+      experiment: factor_analysis
+      data_path: data/factor_analysis/FA_data.npy
+      kernel: affine
+      model_ids: [1, 2, 3, 4]
+      n_particles: 4000
+      n_mutations: 20
+      temperature_schedule:
+        kind: sigmoid
+        length: 33
+        lower_logit: -6.9
+        upper_logit: 4.6
+        linear_refinement: 2
+      proposal:
+        flow_min_conditional_ess_factor: 2.0
+        resample_threshold_fraction: 1.0
+        ridge: 0.0001
+        rw_scale: 0.4
+        toggle_prob: 0.5
+    reference:
+      kind: fixed_model_smc
+      sampler_seeds: {start: 0, stop: 10}
+      seed_multiplier: 1009
+      run_config:
+        experiment: factor_analysis
+        data_path: data/factor_analysis/FA_data.npy
+        kernel: affine
+        method: standard
+        model_ids: [1, 2, 3, 4]
+        n_particles: 50000
+        n_mutations: 20
+        temperature_schedule:
+          kind: sigmoid
+          length: 33
+          lower_logit: -6.9
+          upper_logit: 4.6
+          linear_refinement: 4
+        proposal:
+          flow_min_conditional_ess_factor: 2.0
+          resample_threshold_fraction: 1.0
+          ridge: 0.0001
+          rw_scale: 0.4
+          toggle_prob: 0.5
+      path: paper/results/factor_analysis/reference/fixed_model_probability_summary.csv
+
+  popgen:
+    models: {start: 1, stop: 8}
+    endpoint_probability: weighted
+    data_paths:
+      2011: data/popgen/seed_2011/popgen_surrogate_reduced_50x10.npz
+      2012: data/popgen/seed_2012/popgen_surrogate_reduced_50x10.npz
+    sampler_seeds: {start: 0, stop: 10}
+    data_seeds: [2011, 2012]
+    methods: [standard, tangent, oer_tangent, interacting]
+    run_config:
+      experiment: popgen
+      kernel: affine_transport
+      max_components: 7
+      n_particles: 10500
+      n_mutations: 3
+      final_mutations: 300
+      temperature_schedule:
+        kind: jasra_popgen
+        length: 1201
+        target_index: 1200
+      proposal:
+        jump_prob: 0.5
+        resample_threshold_fraction: 0.5
+        ridge: 0.0001
+        rw_scale: 0.25
+    method_config_overrides:
+      oer_tangent:
+        proposal:
+          tangent_recycling_ratio_estimator: ratio_of_estimators
+      interacting:
+        n_particles_per_sampler: 1500
+        expand_index: 1000
+        combine_index: 1200
+    reference:
+      kind: fixed_model_smc
+      sampler_seeds: {start: 0, stop: 5}
+      seed_multiplier: 1009
+      run_config:
+        max_components: 7
+        n_particles: 10500
+        n_mutations: 3
+        temperature_schedule:
+          kind: jasra_popgen
+          length: 1201
+          target_index: 1100
+        proposal:
+          resample_threshold_fraction: 0.5
+      paths:
+        2011: paper/results/popgen/reference/data_seed_2011/fixed_model_probability_summary.csv
+        2012: paper/results/popgen/reference/data_seed_2012/fixed_model_probability_summary.csv
